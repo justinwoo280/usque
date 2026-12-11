@@ -13,7 +13,10 @@ import (
 // AccountConfig holds WARP account credentials and assigned addresses.
 // This is the same data that register/enroll produces.
 type AccountConfig struct {
-	PrivateKey     string `json:"private_key"`
+	PrivateKey string `json:"private_key"`
+	// ZeroTrustTeam identifies the organization that issued this device. It is
+	// a public team name; service-token credentials are never stored here.
+	ZeroTrustTeam  string `json:"zero_trust_team,omitempty"`
 	EndpointV4     string `json:"endpoint_v4"`
 	EndpointV6     string `json:"endpoint_v6"`
 	EndpointH2V4   string `json:"endpoint_h2_v4"`
@@ -376,6 +379,10 @@ func mustMarshal(v interface{}) json.RawMessage {
 
 // NewDefaultFullConfig creates a FullConfig with default inbound/outbound for the given account.
 func NewDefaultFullConfig(acct AccountConfig) *FullConfig {
+	sni := internal.ConnectSNI
+	if acct.ZeroTrustTeam != "" {
+		sni = internal.ZeroTierSNI
+	}
 	fc := &FullConfig{
 		Account: acct,
 		Inbound: InboundConfig{
@@ -392,6 +399,7 @@ func NewDefaultFullConfig(acct AccountConfig) *FullConfig {
 			Tag: "warp",
 			Settings: OutboundSettings{
 				Port:            443,
+				SNIAddress:      sni,
 				KeepalivePeriod: "30s",
 				ReconnectDelay:  "1s",
 				Congestion:      CongestionConfig{Type: "bbr", BBRProfile: "standard"},

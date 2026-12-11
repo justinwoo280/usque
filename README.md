@@ -132,6 +132,20 @@ $ ./usque register
 > 1. Visit `https://<team-domain>/warp` and complete the authentication process.
 > 2. Obtain the team token from the success page's source code, or execute the following command in the browser console: `console.log(document.querySelector("meta[http-equiv='refresh']").content.split("=")[2])`.
 
+For unattended Zero Trust enrollment, use an Access Service Token instead of
+copying the short-lived browser JWT. Set `USQUE_ZT_CLIENT_ID` and
+`USQUE_ZT_CLIENT_SECRET`, then run:
+
+```shell
+$ ./usque register --zt-team <team-name> --accept-tos
+```
+
+The JWT is fetched from the team's `/warp` endpoint immediately before
+registration and is never saved. The service-token secret can also be supplied
+through `--zt-client-secret-file`. See
+[`_docs/ZERO_TRUST_AUTO_AUTH.md`](_docs/ZERO_TRUST_AUTO_AUTH.md) for the token
+lifetimes and refresh boundary.
+
 If you didn't get rate-limited or any other error, you should see a `Successful registration` message and a working config. In case of certain issues such as rate limiting, you may need to wait a bit and try again.
 
 ### Enrolling

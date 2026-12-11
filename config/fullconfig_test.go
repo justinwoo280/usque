@@ -5,6 +5,8 @@ import (
 	"os"
 	"testing"
 	"time"
+
+	"github.com/Diniboy1123/usque/internal"
 )
 
 func TestLoadFullConfig(t *testing.T) {
@@ -340,6 +342,13 @@ func TestNewDefaultFullConfig(t *testing.T) {
 	}
 	if ts.MTU != 9000 {
 		t.Errorf("default tun.mtu = %d, want 9000", ts.MTU)
+	}
+}
+
+func TestNewDefaultFullConfigZeroTrustSNI(t *testing.T) {
+	fc := NewDefaultFullConfig(AccountConfig{ZeroTrustTeam: "team.cloudflareaccess.com"})
+	if got := fc.Outbound.Settings.SNIAddress; got != internal.ZeroTierSNI {
+		t.Fatalf("Zero Trust sni_address = %q, want %q", got, internal.ZeroTierSNI)
 	}
 }
 
